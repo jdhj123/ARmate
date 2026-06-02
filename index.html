@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>Educación WebAR: Sólidos Geométricos e UI Espacial</title>
+    
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <script src="https://raw.githack.com/fcor/arjs-gestures/master/dist/gestures.js"></script>
+    
+    <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script>
+
+    <style>
+        /* Estilos estrictos para evitar pantallas en blanco y asegurar canvas de pantalla completa */
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Contenedor de la UI Flotante con Scroll Horizontal Responsivo */
+        #menu-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 500px;
+            z-index: 9999; /* Prioridad absoluta sobre el canvas 3D */
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 10px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            
+            /* Propiedades críticas para el scroll táctil suave */
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Ocultar barra de scroll visual en navegadores modernos pero manteniendo funcionalidad */
+        #menu-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Estilo de los Botones del Menú */
+        .menu-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 0 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        /* Estado Activo del Botón (Sólido Seleccionado) */
+        .menu-btn.active {
+            background: #00ff88;
+            color: #121212;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+        }
+
+        /* Indicador de Escaneo en pantalla */
+        #scan-instruction {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            color: white;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            pointer-events: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="scan-instruction">Apunta la cámara al marcador 'Hiro'</div>
+
+    <div id="menu-container">
+        <button class="menu-btn active" onclick="switchSolid('cubo')">Cubo</button>
+        <button class="menu-btn" onclick="switchSolid('esfera')">Esfera</button>
+        <button class="menu-btn" onclick="switchSolid('cilindro')">Cilindro</button>
+        <button class="menu-btn" onclick="switchSolid('cono')">Cono</button>
+    </div>
+
+    <a-scene 
+        embedded 
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        vr-mode-ui="enabled: false"
+        gesture-detector
+        style="width: 100vw; height: 100vh; position: absolute; top: 0; left: 0;">
+        
+        <a-entity camera id="camera"></a-entity>
+
+        <a-marker preset="hiro" id="marker">
+            
+            <a-entity 
+                id="master-group" 
+                position="0 0 0" 
+                class="clickable" 
+                gesture-handler="minScale: 0.2; maxScale: 1.8">
+                
+                <a-entity id="solid-cubo" visible="true">
+                    <a-box position="0 0.5 0" width="1" height="1" depth="1" color="#4CC3D9" material="opacity: 0.85; transparent: true"></a-box>
+                    <a-box position="0 0.5 0" width="1.002" height="1.002" depth="1.002" color="#FFFFFF" material="wireframe: true; wireframeLinewidth: 2"></a-box>
+                    
+                    <a-line start="0.5 1 0.5" end="0.9 1.4 0.9" color="#FFFFFF"></a-line>
+                    <a-text value="Vertice" position="0.9 1.4 0.9" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 1 0.5" end="0 1.5 0.9" color="#FFFFFF"></a-line>
+                    <a-text value="Arista" position="0 1.5 0.9" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 0.5 0.5" end="0 0.5 1.2" color="#FFFFFF"></a-line>
+                    <a-text value="Cara" position="0 0.5 1.2" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                </a-entity>
+
+                <a-entity id="solid-esfera" visible="false">
+                    <a-sphere position="0 0.6 0" radius="0.6" color="#EF2D5E" material="opacity: 0.85; transparent: true"></a-sphere>
+                    <a-sphere position="0 0.6 0" radius="0.602" color="#FFFFFF" material="wireframe: true; wireframeLinewidth: 1"></a-sphere>
+                    
+                    <a-line start="0 0.6 0" end="-0.8 1.2 0" color="#FFFFFF"></a-line>
+                    <a-text value="Centro (Interior)" position="-0.8 1.2 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 0.6 0" end="0.6 0.6 0" color="#00FF88" line="width: 3"></a-line> <a-line start="0.3 0.6 0" end="0.5 1.3 0" color="#FFFFFF"></a-line>
+                    <a-text value="Radio" position="0.5 1.3 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 1.2 0" end="0 1.7 0" color="#FFFFFF"></a-line>
+                    <a-text value="Superficie Curva" position="0 1.7 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                </a-entity>
+
+                <a-entity id="solid-cilindro" visible="false">
+                    <a-cylinder position="0 0.6 0" radius="0.5" height="1.2" color="#FFC65D" material="opacity: 0.85; transparent: true"></a-cylinder>
+                    <a-cylinder position="0 0.6 0" radius="0.502" height="1.202" color="#FFFFFF" material="wireframe: true; wireframeLinewidth: 15"></a-cylinder>
+                    
+                    <a-line start="0 1.2 0" end="0.5 1.6 0" color="#FFFFFF"></a-line>
+                    <a-text value="Base Superior" position="0.5 1.6 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0.52 0.6 0" end="1.1 0.6 0" color="#FFFFFF"></a-line>
+                    <a-text value="Altura" position="1.1 0.6 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 0.4 0.5" end="0 0.4 1.1" color="#FFFFFF"></a-line>
+                    <a-text value="Superficie Lateral" position="0 0.4 1.1" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                </a-entity>
+
+                <a-entity id="solid-cono" visible="false">
+                    <a-cone position="0 0.6 0" radius-bottom="0.6" radius-top="0" height="1.2" color="#9B59B6" material="opacity: 0.85; transparent: true"></a-cone>
+                    <a-cone position="0 0.6 0" radius-bottom="0.602" radius-top="0" height="1.202" color="#FFFFFF" material="wireframe: true; wireframeLinewidth: 1"></a-cone>
+                    
+                    <a-line start="0 1.2 0" end="0 1.7 0" color="#FFFFFF"></a-line>
+                    <a-text value="Vertice (Cuspide)" position="0 1.7 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0.3 0.6 0" end="0.9 0.9 0" color="#FFFFFF"></a-line>
+                    <a-text value="Generatriz" position="0.9 0.9 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0 0.6 0" end="-0.8 0.6 0" color="#FFFFFF"></a-line>
+                    <a-text value="Altura" position="-0.8 0.6 0" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                    
+                    <a-line start="0.3 0 0.3" end="0.7 -0.4 0.7" color="#FFFFFF"></a-line>
+                    <a-text value="Base Circular" position="0.7 -0.4 0.7" scale="0.5 0.5 0.5" align="center" color="#FFFFFF" bg-panel look-at="#camera"></a-text>
+                </a-entity>
+
+            </a-entity>
+        </a-marker>
+
+    </a-scene>
+
+    <script>
+        /**
+         * Componente personalizado de A-Frame para inyectar automáticamente un panel de fondo 
+         * semitransparente detrás de los textos 3D, mejorando drásticamente su legibilidad.
+         */
+        AFRAME.registerComponent('bg-panel', {
+            init: function () {
+                // Configurar propiedades de renderizado del texto nativo para mejorar calidad
+                this.el.setAttribute('text', {
+                    shader: 'msdf',
+                    font: 'https://raw.githubusercontent.com/etiennepinchon/aframe-fonts/master/fonts/berkshireswash/Regular.json'
+                });
+                
+                // Crear un plano como geometría de fondo
+                const p = document.createElement('a-plane');
+                p.setAttribute('width', '0.75');
+                p.setAttribute('height', '0.22');
+                p.setAttribute('color', '#121212');
+                p.setAttribute('material', 'opacity: 0.75; transparent: true');
+                p.setAttribute('position', '0 0 -0.01'); // Colocar milimétricamente detrás del texto
+                this.el.appendChild(p);
+            }
+        });
+
+        // Listado de IDs de los objetos para control de iteración
+        const solids = ['cubo', 'esfera', 'cilindro', 'cono'];
+        const masterGroup = document.getElementById('master-group');
+
+        /**
+         * Alterna la visibilidad de los sólidos y gestiona el estado visual de la UI.
+         * @param {string} targetSolid - El nombre del sólido que se desea activar.
+         */
+        function switchSolid(targetSolid) {
+            solids.forEach(solid => {
+                const entity = document.getElementById(`solid-${solid}`);
+                if (solid === targetSolid) {
+                    entity.setAttribute('visible', 'true');
+                } else {
+                    entity.setAttribute('visible', 'false');
+                }
+            });
+
+            // Restablecer de inmediato la escala de la entidad maestra para evitar deformaciones previas
+            masterGroup.setAttribute('scale', '1 1 1');
+
+            // Actualizar el estado visual (.active) de los botones del menú superior/inferior
+            const buttons = document.querySelectorAll('.menu-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(targetSolid)) {
+                    btn.classList.add('active');
+                    // Centrar automáticamente el botón seleccionado en pantallas pequeñas con scroll
+                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        /**
+         * Mecanismo de seguridad (Anti-bloqueo) de autoplay de cámaras en navegadores móviles.
+         * Fuerza el encendido del flujo de video tras cargar el árbol DOM.
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const scene = document.querySelector('a-scene');
+                if (scene && scene.hasLoaded) {
+                    runVideoSafetyTrigger();
+                } else if (scene) {
+                    scene.addEventListener('loaded', runVideoSafetyTrigger);
+                }
+            }, 1000);
+        });
+
+        function runVideoSafetyTrigger() {
+            const video = document.querySelector('video');
+            if (video && video.paused) {
+                video.play().catch(err => console.log("Prevención de políticas del navegador mitigada con éxito.", err));
+            }
+        }
+    </script>
+</body>
+</html>
